@@ -22,8 +22,11 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClient.RequestHeadersSpec;
+import org.springframework.web.client.RestClient.RequestHeadersUriSpec;
+import org.springframework.web.client.RestClient.ResponseSpec;
 import org.springframework.web.client.RestClientException;
-import org.springframework.web.client.RestTemplate;
 
 /**
  *
@@ -38,7 +41,7 @@ public class ActuatorServiceBasedHealthIndicatorTest {
     public static class ActuatorServiceBasedHealthIndicatorTestConfiguration {
         
         @Bean
-        public ActuatorServiceBasedHealthIndicator instance(RestTemplate restTemplate) {
+        public ActuatorServiceBasedHealthIndicator instance(RestClient restTemplate) {
             return new ActuatorServiceBasedHealthIndicator("blah", restTemplate);
         }
     }
@@ -48,7 +51,7 @@ public class ActuatorServiceBasedHealthIndicatorTest {
     private static final String URL3 = "url3";
 
     @MockitoBean
-    private RestTemplate restTemplate;
+    private RestClient restClient;
     
     @Autowired
     private ActuatorServiceBasedHealthIndicator instance;
@@ -65,6 +68,7 @@ public class ActuatorServiceBasedHealthIndicatorTest {
     }
 
     @BeforeEach
+    @SuppressWarnings("unchecked")
     public void setUp() {
         
         HealthResponse hr1 = new HealthResponse();
@@ -76,10 +80,28 @@ public class ActuatorServiceBasedHealthIndicatorTest {
         hr2.setStatus("DOWN");
         
         HealthResponse hr3 = null;
-                
-        Mockito.when(restTemplate.getForObject(URL1, HealthResponse.class)).thenReturn(hr1);
-        Mockito.when(restTemplate.getForObject(URL2, HealthResponse.class)).thenReturn(hr2);
-        Mockito.when(restTemplate.getForObject(URL3, HealthResponse.class)).thenReturn(hr3);
+        
+        RequestHeadersUriSpec uriSpec = Mockito.mock(RequestHeadersUriSpec.class);
+        RequestHeadersSpec headerSpec1 = Mockito.mock(RequestHeadersSpec.class);
+        RequestHeadersSpec headerSpec2 = Mockito.mock(RequestHeadersSpec.class);
+        RequestHeadersSpec headerSpec3 = Mockito.mock(RequestHeadersSpec.class);
+        ResponseSpec responseSpec1 = Mockito.mock(ResponseSpec.class);
+        ResponseSpec responseSpec2 = Mockito.mock(ResponseSpec.class);
+        ResponseSpec responseSpec3 = Mockito.mock(ResponseSpec.class);
+        
+        Mockito.when(restClient.get()).thenReturn(uriSpec);
+        
+        Mockito.when(uriSpec.uri(URL1)).thenReturn(headerSpec1);
+        Mockito.when(headerSpec1.retrieve()).thenReturn(responseSpec1);
+        Mockito.when(responseSpec1.body(HealthResponse.class)).thenReturn(hr1);
+        
+        Mockito.when(uriSpec.uri(URL2)).thenReturn(headerSpec2);
+        Mockito.when(headerSpec2.retrieve()).thenReturn(responseSpec2);
+        Mockito.when(responseSpec2.body(HealthResponse.class)).thenReturn(hr2);
+        
+        Mockito.when(uriSpec.uri(URL3)).thenReturn(headerSpec3);
+        Mockito.when(headerSpec3.retrieve()).thenReturn(responseSpec3);
+        Mockito.when(responseSpec3.body(HealthResponse.class)).thenReturn(hr3);
     }
 
     @AfterEach

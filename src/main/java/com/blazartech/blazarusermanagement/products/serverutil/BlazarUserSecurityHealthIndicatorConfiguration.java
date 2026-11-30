@@ -11,7 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.health.contributor.HealthIndicator;
 import org.springframework.context.annotation.Bean;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 /**
  *
@@ -23,7 +23,7 @@ public class BlazarUserSecurityHealthIndicatorConfiguration {
     private static final Logger logger = LoggerFactory.getLogger(BlazarUserSecurityHealthIndicatorConfiguration.class);
 
     @Autowired
-    private RestTemplate restTemplate;
+    private RestClient restTemplate;
 
     @Value("${blazartech.user.management.service.healthUrl}")
     private String url;
